@@ -225,12 +225,33 @@ footer{margin-top:auto;padding-top:8px;text-align:center;font-size:12.5px;color:
 
 <!-- 1 WARMER -->
 <section class="slide">
-  <h2 class="stitle">🔥 Warmer — Find Someone Who…</h2>
-  <div class="scoreBar">
-    <span class="instr" style="margin:0">Tap a card, then walk around and ASK your classmates. Find a friend? Tap <b>“Found!”</b> for +10 points.</span>
-    <span class="scoreChip">⭐ Class score: <span id="warmScore">0</span></span>
-  </div>
-  <div class="warmGrid" id="warmGrid"></div>
+  <h2 class="stitle">🧩 Warmer — Riddle Time!</h2>
+  <p class="instr">Read each riddle. Guess the answer out loud, then tap the card to check!</p>
+  <style>
+.wqGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-top:14px}
+.wqCard{background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:14px}
+.wqQ{font-weight:700;margin-bottom:8px}
+.wqA{display:none;margin-top:8px;font-weight:800;color:#0d9488}
+.leadIn{margin-top:14px;font-weight:800;color:#3730a3;text-align:center;font-size:1.25rem}
+.planBox{background:#eef2ff;border-radius:14px;padding:14px 18px;font-weight:600;margin-bottom:12px}
+.slotStrip{display:flex;gap:10px;justify-content:center;margin:12px 0;flex-wrap:wrap}
+.slot{width:120px;height:120px;border:3px dashed #a5b4fc;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:800;color:#a5b4fc;font-size:1.3rem;overflow:hidden;background:#fff}
+.slot img{width:100%;height:100%;object-fit:cover}
+.tray{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.tile{width:132px;cursor:pointer;text-align:center}
+.tile img{width:132px;height:104px;object-fit:cover;border-radius:12px;border:3px solid #e2e8f0;display:block}
+.tile .cap{font-weight:700;margin-top:4px}
+.tile.used{opacity:.25;pointer-events:none}
+.tile.shake{animation:shk .3s}
+@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.wqMsg{text-align:center;font-weight:800;margin-top:10px;min-height:1.4em}
+.descImg{width:100%;border-radius:16px;display:block}
+.modelCard{background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:12px 14px;margin-bottom:10px}
+.modelCard .starter{font-weight:700}
+</style>
+
+  <div class="warmGrid" id="riddleGrid"></div>
+  <p class="leadIn">🎯 Today we describe our friends — what they look like and what they are like!</p>
   <footer>✍️ Created by Mrs. Thanh Giang — Giáo viên tiếng Anh, Trường THPT Chuyên Thoại Ngọc Hầu, tỉnh An Giang</footer>
 </section>
 
@@ -568,34 +589,22 @@ function stopAllAudio(){
 function playNamed(id){ var a=document.getElementById(id); stopAllAudio(); a.play(); }
 function stopNamed(id){ var a=document.getElementById(id); a.pause(); a.currentTime=0; }
 
-/* ============ WARMER ============ */
-var warmData = [
-  {emo:"💇‍♀️", txt:"Find someone who has long hair.", ask:"Ask: “Do you have long hair?”"},
-  {emo:"👓", txt:"Find someone who wears glasses.", ask:"Ask: “Do you wear glasses?”"},
-  {emo:"😂", txt:"Find someone who is funny.", ask:"Ask: “Are you funny?”"},
-  {emo:"💛", txt:"Find someone who has a kind friend.", ask:"Ask: “Is your friend kind?”"},
-  {emo:"📚", txt:"Find someone who is hard-working.", ask:"Ask: “Are you hard-working?”"},
-  {emo:"📏", txt:"Find someone who is tall.", ask:"Ask: “Are you tall?”"}
+/* ============ WARMER (varied) ============ */
+var riddleData = [
+  {q:"I am on your head. I am long and black. Girls love to braid me. What am I?", a:"long hair", img:"img/longhair.jpg"},
+  {q:"I sit on your nose. I help your eyes see the board clearly. What am I?", a:"glasses", img:"img/glasses.jpg"},
+  {q:"My hair is not straight. It goes round and round like little springs. What is it?", a:"curly hair", img:"img/curlyhair.jpg"},
+  {q:"I am not short at all — my head is near the top of the classroom door! What am I?", a:"tall", img:"img/tall.jpg"},
+  {q:"I tell jokes and stories, and everybody laughs. The class is happy with me. What am I?", a:"funny", img:"img/funny.jpg"}
 ];
-var warmScore = 0;
-var warmGrid = document.getElementById('warmGrid');
-warmData.forEach(function(w,i){
-  var card = document.createElement('div'); card.className='warmCard';
-  card.innerHTML = '<div class="warmInner">'+
-    '<div class="warmFace warmFront"><div class="emo">'+w.emo+'</div><div class="txt">'+w.txt+'</div><div class="mq">🗣 '+w.ask+'</div><div class="tap">Tap to flip 👆</div></div>'+
-    '<div class="warmFace warmBack"><div class="ask">'+w.ask+'</div><div class="found"><button class="btn teal small" data-warm="'+i+'">✔ Found! +10</button></div></div></div>';
-  card.addEventListener('click', function(ev){
-    if(ev.target && ev.target.hasAttribute('data-warm')) return;
-    card.classList.toggle('flipped');
-  });
-  warmGrid.appendChild(card);
-});
-warmGrid.addEventListener('click', function(ev){
-  var b = ev.target.closest ? ev.target.closest('[data-warm]') : null;
-  if(!b) return;
-  if(b.disabled) return;
-  b.disabled = true; b.textContent = '⭐ Found!';
-  warmScore += 10; document.getElementById('warmScore').textContent = warmScore;
+var riddleGrid = document.getElementById('riddleGrid');
+riddleData.forEach(function(r){
+  var card = document.createElement('div'); card.className = 'warmCard'; card.style.minHeight = '240px';
+  card.innerHTML = '<div class="warmInner">' +
+    '<div class="warmFace warmFront"><div class="emo">❓</div><div class="txt" style="font-size:1.12rem">' + r.q + '</div><div class="tap">Tap to see the answer 👆</div></div>' +
+    '<div class="warmFace warmBack"><img src="' + r.img + '" alt="" style="width:100%;height:120px;object-fit:cover;border-radius:10px"><div class="ask" style="margin-top:8px">' + r.a + '</div></div></div>';
+  card.addEventListener('click', function(){ card.classList.toggle('flipped'); setTimeout(updScrollBtn, 60); });
+  riddleGrid.appendChild(card);
 });
 
 /* ============ FLASHCARDS ============ */
